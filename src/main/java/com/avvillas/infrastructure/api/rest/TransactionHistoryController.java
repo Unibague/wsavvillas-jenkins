@@ -1,6 +1,8 @@
 package com.avvillas.infrastructure.api.rest;
 
 import com.avvillas.domain.usecase.ITransactionHistoryUseCase;
+import com.avvillas.infrastructure.security.GoogleAuthenticated;
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -11,6 +13,8 @@ import jakarta.ws.rs.core.Response.ResponseBuilder;
  * Controlador para los registros del historial de transacciones
  */
 @Path("/transactionHistory")
+@GoogleAuthenticated
+@ApplicationScoped
 public class TransactionHistoryController {
 
     /**

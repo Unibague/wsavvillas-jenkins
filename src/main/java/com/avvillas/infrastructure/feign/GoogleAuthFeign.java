@@ -8,6 +8,8 @@ import io.vertx.mutiny.ext.web.client.WebClient;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import java.time.Duration;
+
 /**
  * Implementacion para consumir la API OAUTH2 de Google
  */
@@ -17,7 +19,7 @@ public class GoogleAuthFeign implements IGoogleAuthFeign {
     /**
      * URL OAUTH2 Google
      */
-    private static final String URL = "https://oauth2.googleapis.com/tokeninfo?access_token=";
+    private static final String URL = "https://oauth2.googleapis.com/tokeninfo";
 
     /**
      * Libreria para realizar peticiones REST
@@ -36,11 +38,12 @@ public class GoogleAuthFeign implements IGoogleAuthFeign {
     @Override
     public GoogleAuthDto verifyAccessToken(String accessToken) {
         try {
-            return client.getAbs(URL+accessToken)
-                    .send().await().indefinitely()
-                    .bodyAsJson(GoogleAuthDto.class);
+            var response = client.getAbs(URL)
+                    .addQueryParam("access_token", accessToken)
+                    .send().await().atMost(Duration.ofSeconds(10));
+            return response.statusCode() == 200 ? response.bodyAsJson(GoogleAuthDto.class) : null;
         } catch (Exception e) {
-            Log.error("Fallo Google OAuth2: " + e.getMessage());
+            Log.error("Fallo al verificar el token con Google OAuth2");
             throw new RuntimeException(e);
         }
     }
